@@ -50,7 +50,7 @@ class HikvisionCamera(HikvisionEntity, Camera):
     ) -> None:
         HikvisionEntity.__init__(self, coordinator, channel)
         Camera.__init__(self)
-        self._attr_unique_id = f"{coordinator.device_id}_{channel.id}_camera"
+        self._attr_unique_id = f"{coordinator.slug}_{channel.id}_camera"
 
         # Home Assistant defaults to RTSP over UDP with the camera's own
         # timestamps. Hikvision encoders emit erratic DTS and drop packets under

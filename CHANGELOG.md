@@ -5,6 +5,21 @@ features, the patch version for fixes. `manifest.json` carries the version HACS
 installs, and the frontend cache-busts on it — so an upgrade always ships a
 matching card.
 
+## 1.1.0
+
+- Works alongside **Hikvision Bridge**. A channel whose own camera is switched
+  off or unavailable is now shown through Hikvision Bridge's camera for the
+  same recorder and channel, instead of an entity that can never start.
+- A download whose viewer has gone is now stopped within a second, even while
+  it is still reading towards the requested moment. It used to run to the end
+  of the segment and keep the NVR too busy to answer the timeline.
+- **WebRTC for serials with a slash.** Entity unique ids now use the URL-safe
+  form of the serial, so go2rtc can reopen its own stream to transcode it.
+  Existing entities are migrated and keep their ids, history and dashboards.
+- Removed the undocumented `custom:hikvision-card` alias. Use
+  `custom:hikvision-nvr-card`.
+- Added a [developer guide](docs/GUIDE.md) for building a card.
+
 ## 1.0.0 — first release
 
 - **Live view** through Home Assistant's own camera element, which negotiates

@@ -133,7 +133,7 @@ class HikvisionBinarySensor(HikvisionEntity, BinarySensorEntity):
         self._event_type = event_type
         self._channel_id = channel.id if channel else 0
         self._attr_unique_id = (
-            f"{coordinator.device_id}_{self._channel_id}_{event_type}"
+            f"{coordinator.slug}_{self._channel_id}_{event_type}"
         )
         # Naming comes from translations, so the entity reads "Line crossing"
         # rather than "Linedetection".
@@ -198,7 +198,7 @@ class HikvisionChannelOnline(HikvisionEntity, BinarySensorEntity):
 
     def __init__(self, coordinator: HikvisionCoordinator, channel: Channel) -> None:
         super().__init__(coordinator, channel)
-        self._attr_unique_id = f"{coordinator.device_id}_{channel.id}_online"
+        self._attr_unique_id = f"{coordinator.slug}_{channel.id}_online"
 
     @property
     def is_on(self) -> bool:
@@ -226,7 +226,7 @@ class HikvisionDiskProblem(HikvisionEntity, BinarySensorEntity):
     ) -> None:
         super().__init__(coordinator)
         self._disk_id = disk_id
-        self._attr_unique_id = f"{coordinator.device_id}_disk{disk_id}_problem"
+        self._attr_unique_id = f"{coordinator.slug}_disk{disk_id}_problem"
         self._attr_translation_placeholders = {"disk": disk_name or f"hdd{disk_id}"}
 
     @property

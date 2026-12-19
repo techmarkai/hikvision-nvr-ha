@@ -19,11 +19,13 @@ from aiohttp import web
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.components.stream import Stream, create_stream
 from homeassistant.components.stream.const import HLS_PROVIDER
+from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 
+from .camera_ids import camera_unique_ids
 from .const import DOMAIN
 from .coordinator import (
     HikvisionCoordinator,
@@ -44,16 +46,25 @@ DATA_STREAMS = f"{DOMAIN}_playback_streams"
 
 
 def _camera_entity_id(hass: HomeAssistant, coordinator, channel_id: int) -> str | None:
-    """The real camera entity for a channel, from the registry.
+    """A camera entity that can show this channel now, or None.
 
     Guessing "camera." + a slugified name breaks the moment a user renames an
     entity, and the frontend needs the true id to hand the camera to Home
     Assistant's own player -- which is what gets WebRTC instead of HLS.
+
+    A channel switched off in the options leaves its registry entry behind with
+    no camera in it. Handing that out makes every client wait on a stream that
+    cannot start, so only an entity that is available counts.
     """
     registry = er.async_get(hass)
-    return registry.async_get_entity_id(
-        "camera", DOMAIN, f"{coordinator.device_id}_{channel_id}_camera"
-    )
+    for platform, unique_id in camera_unique_ids(
+        coordinator.slug, coordinator.device_id, channel_id
+    ):
+        entity_id = registry.async_get_entity_id("camera", platform, unique_id)
+        state = hass.states.get(entity_id) if entity_id else None
+        if state is not None and state.state != STATE_UNAVAILABLE:
+            return entity_id
+    return None
 
 
 def _get_coordinator(hass: HomeAssistant, device_id: str) -> HikvisionCoordinator:
@@ -746,9 +757,21 @@ async def _async_send_range(
 
     pump = asyncio.ensure_future(feed())
     try:
-        while chunk := await process.stdout.read(65536):
+        while True:
+            try:
+                chunk = await asyncio.wait_for(process.stdout.read(65536), 1)
+            except TimeoutError:
+                # Nothing comes out while ffmpeg works through the part of the
+                # segment before the range, and with nothing to write a viewer
+                # who left goes unnoticed. The download would then run to the
+                # end and keep the NVR too busy to answer a search.
+                if request.transport is None or request.transport.is_closing():
+                    break
+                continue
+            if not chunk:
+                await response.write_eof()
+                break
             await response.write(chunk)
-        await response.write_eof()
     except (ConnectionResetError, asyncio.CancelledError):
         pass
     finally:

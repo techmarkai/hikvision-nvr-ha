@@ -78,7 +78,7 @@ class HikvisionDiskUsage(_DiskSensor):
 
     def __init__(self, coordinator, disk_id, disk_name) -> None:
         super().__init__(coordinator, disk_id, disk_name)
-        self._attr_unique_id = f"{coordinator.device_id}_disk{disk_id}_usage"
+        self._attr_unique_id = f"{coordinator.slug}_disk{disk_id}_usage"
 
     @property
     def native_value(self) -> float | None:
@@ -100,7 +100,7 @@ class HikvisionDiskFree(_DiskSensor):
 
     def __init__(self, coordinator, disk_id, disk_name) -> None:
         super().__init__(coordinator, disk_id, disk_name)
-        self._attr_unique_id = f"{coordinator.device_id}_disk{disk_id}_free"
+        self._attr_unique_id = f"{coordinator.slug}_disk{disk_id}_free"
 
     @property
     def native_value(self) -> int | None:
@@ -115,7 +115,7 @@ class HikvisionOnlineChannels(HikvisionEntity, SensorEntity):
 
     def __init__(self, coordinator: HikvisionCoordinator) -> None:
         super().__init__(coordinator)
-        self._attr_unique_id = f"{coordinator.device_id}_online_channels"
+        self._attr_unique_id = f"{coordinator.slug}_online_channels"
 
     @property
     def native_value(self) -> int:
@@ -157,7 +157,7 @@ class HikvisionUptime(_SystemSensor):
 
     def __init__(self, coordinator: HikvisionCoordinator) -> None:
         super().__init__(coordinator)
-        self._attr_unique_id = f"{coordinator.device_id}_uptime"
+        self._attr_unique_id = f"{coordinator.slug}_uptime"
         self._started_at: datetime | None = None
 
     @property
@@ -183,7 +183,7 @@ class HikvisionCpuUsage(_SystemSensor):
 
     def __init__(self, coordinator: HikvisionCoordinator) -> None:
         super().__init__(coordinator)
-        self._attr_unique_id = f"{coordinator.device_id}_cpu_usage"
+        self._attr_unique_id = f"{coordinator.slug}_cpu_usage"
 
     @property
     def native_value(self) -> float | None:
@@ -198,7 +198,7 @@ class HikvisionMemoryUsed(_SystemSensor):
 
     def __init__(self, coordinator: HikvisionCoordinator) -> None:
         super().__init__(coordinator)
-        self._attr_unique_id = f"{coordinator.device_id}_memory_used"
+        self._attr_unique_id = f"{coordinator.slug}_memory_used"
 
     @property
     def native_value(self) -> float | None:

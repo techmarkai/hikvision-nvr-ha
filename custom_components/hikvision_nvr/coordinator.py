@@ -96,17 +96,24 @@ class HikvisionCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     @property
     def device_id(self) -> str:
-        """Stable id for this NVR. Used in entity unique_ids -- never change it."""
+        """Stable id for this NVR, as the device reports it.
+
+        Device-registry identifiers only. Anything that can reach a URL --
+        including entity unique_ids, which Home Assistant turns into go2rtc
+        stream names -- uses [slug]; see `_async_migrate_unique_ids`.
+        """
         return self.api.device_info.get("serial") or self.api.host
 
     @property
     def slug(self) -> str:
-        """URL-safe id, for the REST API and media-source identifiers.
+        """URL-safe id: entity unique_ids, the REST API, media-source ids.
 
         Hikvision serials embed the model, so they can contain a slash
         ("DS-7608NI-K2/8P0820...")_. Put that in a URL path and no route
         matches; put it in a media-source identifier and splitting on "/"
-        corrupts it.
+        corrupts it; put it in an entity unique_id and go2rtc cannot re-open
+        its own stream through ffmpeg, so every client that needs a transcode
+        falls back to HLS and sits seconds behind live.
         """
         return re.sub(r"[^A-Za-z0-9._-]", "-", self.device_id)
 

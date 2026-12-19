@@ -26,14 +26,17 @@ images and can answer questions about them. The files are ready below.
 
 The assets in `custom_integrations/hikvision_nvr/` already match the required
 sizes (`icon.png` 256×256, `icon@2x.png` 512×512, `logo.png`, `logo@2x.png`,
-transparent PNG).
+transparent PNG) — and they are the ones the integration already ships, in
+`custom_components/hikvision_nvr/brand/`. A second, byte-identical set used to
+sit beside this file; it was deleted. Two copies of an image are two things to
+keep in step, and `brand/render.py` only ever writes the one.
 
 ```bash
 gh repo fork home-assistant/brands --clone --remote
 cd brands
 git checkout -b hikvision_nvr
 mkdir -p custom_integrations/hikvision_nvr
-cp /path/to/this/repo/brand/home-assistant-brands/custom_integrations/hikvision_nvr/*.png \
+cp /path/to/this/repo/custom_components/hikvision_nvr/brand/*.png \
    custom_integrations/hikvision_nvr/
 python3 -m pip install -r requirements.txt   # the repo ships an image checker
 python3 -m script.validate                   # confirm sizes and transparency

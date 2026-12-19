@@ -11,10 +11,10 @@
 // here fetches a second, unversioned copy that a proxy may serve stale, and
 // whichever copy runs first wins customElements.define.
 
-// Served from the integration's own static path, next to this file. Home
-// Assistant will not show a brand image for a custom integration (it fetches
-// those from brands.home-assistant.io by domain), but the panel is ours to
-// decorate.
+// Served from the integration's own static path, next to this file. A separate,
+// panel-sized copy on purpose: custom_components/hikvision_nvr/brand/ is read by
+// Home Assistant itself (the brands component's _serve_from_custom_integration)
+// at sizes it dictates, so the panel does not borrow from it.
 const BRAND_ICON = new URL("icon.png", import.meta.url).href;
 
 const esc = (value) =>

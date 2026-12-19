@@ -99,6 +99,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HikvisionConfigEntry) ->
         configuration_url=api.base_url,
     )
 
+    await _async_migrate_unique_ids(hass, entry, coordinator)
     _async_remove_obsolete_entities(hass, entry, coordinator)
     await _async_check_notifications(hass, entry, api)
 
@@ -137,6 +138,44 @@ async def _async_check_notifications(
     )
 
 
+async def _async_migrate_unique_ids(
+    hass: HomeAssistant, entry: HikvisionConfigEntry, coordinator: HikvisionCoordinator
+) -> None:
+    """Move entity unique_ids from the raw serial to the URL-safe slug.
+
+    Hikvision serials embed the model, so they contain a slash:
+    "DS-7608NI-K2/8P0820...". That was only ever a problem in a URL, so the
+    slug existed for the REST API and media source while entities kept the raw
+    form -- until it turned out something else builds a URL out of an entity's
+    unique id.
+
+    Home Assistant names the go2rtc stream for a camera `<domain>_<unique_id>`,
+    then, whenever a client cannot decode the camera's own codec, re-opens that
+    stream through ffmpeg at `rtsp://127.0.0.1:18554/<name>` to transcode it.
+    The slash arrives percent-encoded, matches no registered stream, and the
+    transcode dies with "DESCRIBE failed: 404". The visible symptom is not an
+    error: WebRTC simply never establishes and every such client silently falls
+    back to HLS, seconds behind live.
+
+    For a serial with no odd characters the slug is the serial and this is a
+    no-op. Where it is not, this keeps the entity's id, history and every
+    dashboard that references it.
+    """
+    if coordinator.slug == coordinator.device_id:
+        return
+
+    old_prefix = f"{coordinator.device_id}_"
+    new_prefix = f"{coordinator.slug}_"
+
+    @callback
+    def _migrate(entity: er.RegistryEntry) -> dict[str, str] | None:
+        if not entity.unique_id.startswith(old_prefix):
+            return None
+        return {"new_unique_id": new_prefix + entity.unique_id[len(old_prefix) :]}
+
+    await er.async_migrate_entries(hass, entry.entry_id, _migrate)
+
+
 @callback
 def _async_remove_obsolete_entities(
     hass: HomeAssistant, entry: HikvisionConfigEntry, coordinator: HikvisionCoordinator
@@ -157,7 +196,8 @@ def _async_remove_obsolete_entities(
     if you asked for fewer sensors you should get fewer sensors.
     """
     registry = er.async_get(hass)
-    device_prefix = f"{coordinator.device_id}_0_"
+    # Slug, not device_id: unique_ids are migrated to it above.
+    device_prefix = f"{coordinator.slug}_0_"
     chosen = entry.options.get(CONF_EVENTS)
     # Anything that is not an event sensor: connectivity, disks, system values.
     keep_suffixes = ("_online", "_problem", "_usage", "_free", "_uptime")

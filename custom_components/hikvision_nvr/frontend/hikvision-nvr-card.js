@@ -1056,9 +1056,6 @@ class HikvisionNvrCardEditor extends HTMLElement {
 if (!customElements.get("hikvision-nvr-card")) {
   customElements.define("hikvision-nvr-card", HikvisionNvrCard);
   customElements.define("hikvision-nvr-card-editor", HikvisionNvrCardEditor);
-  // Alias: `type: custom:hikvision-card` resolves to the same card, so the
-  // shorter name people reach for first does not fail.
-  customElements.define("hikvision-card", class extends HikvisionNvrCard {});
 }
 
 window.customCards = window.customCards || [];

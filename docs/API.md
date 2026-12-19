@@ -112,7 +112,9 @@ app should make first.
 ```
 
 `entity_id` is a best-effort convenience for apps that also talk to
-`/api/states`; treat `id` as the authoritative key.
+`/api/states`; treat `id` as the authoritative key. It names a camera that is
+available now: this integration's own, or Hikvision Bridge's for the same
+channel, or `null` when neither is.
 
 ---
 
