@@ -84,10 +84,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: HikvisionConfigEntry) ->
     coordinator.start_event_listener()
 
     # Register the NVR itself before the platforms register cameras that point
-    # at it with via_device -- HA warns (and from 2025.12 will fail) if a
-    # via_device target does not exist yet.
+    # at it; a link to a device that does not exist yet is refused.
     info = api.device_info
-    dr.async_get(hass).async_get_or_create(
+    nvr = dr.async_get(hass).async_get_or_create(
         config_entry_id=entry.entry_id,
         identifiers={(DOMAIN, coordinator.device_id)},
         connections={(dr.CONNECTION_NETWORK_MAC, info["mac"])} if info.get("mac") else set(),
@@ -98,6 +97,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HikvisionConfigEntry) ->
         serial_number=info.get("serial"),
         configuration_url=api.base_url,
     )
+    coordinator.nvr_device_id = nvr.id
 
     await _async_migrate_unique_ids(hass, entry, coordinator)
     _async_remove_obsolete_entities(hass, entry, coordinator)

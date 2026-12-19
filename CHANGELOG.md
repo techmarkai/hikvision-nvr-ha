@@ -5,6 +5,12 @@ features, the patch version for fixes. `manifest.json` carries the version HACS
 installs, and the frontend cache-busts on it — so an upgrade always ships a
 matching card.
 
+## 1.1.1
+
+- Every channel has its live camera again on Home Assistant 2026.8 and later.
+  Only the first one was added; the rest were refused over a device setting
+  Home Assistant has retired.
+
 ## 1.1.0
 
 - Works alongside **Hikvision Bridge**. A channel whose own camera is switched
